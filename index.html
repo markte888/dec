@@ -72,13 +72,15 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
 const $=id=>document.getElementById(id),pic=$('pic');
 let P=[],cur=null,idx=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SZ='(max-width:700px) 67vw, 75vw'; // phones: ~2x density is plenty sharp
+function set(im,p){im.sizes=SZ;im.srcset=p.sm?`${p.sm} ${p.sw}w, ${p.src} ${p.w}w`:'';im.src=p.src}
 function draw(){
   const n=cur?cur.photos.length:0;
   $('fig').hidden=!n;$('arr').hidden=!n;$('btns').hidden=n<2;
   if(!n){pic.removeAttribute('src');return}
   const p=cur.photos[idx];
-  pic.width=p.w;pic.height=p.h;pic.src=p.src;pic.alt=`${cur.title}, ${idx+1} of ${n}`;$('count').textContent=`${idx+1} / ${n}`;
-  const nx=cur.photos[(idx+1)%n];new Image().src=nx.src;
+  pic.width=p.w;pic.height=p.h;set(pic,p);pic.alt=`${cur.title}, ${idx+1} of ${n}`;$('count').textContent=`${idx+1} / ${n}`;
+  const nx=cur.photos[(idx+1)%n];set(new Image(),nx);
 }
 function show(){
   const h=decodeURIComponent(location.hash.slice(1));

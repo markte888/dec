@@ -23,6 +23,7 @@ except ImportError:
 ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 MAX_SIDE = 2400
+SMALL_SIDE = 1200  # light copy for phones
 QUALITY = 86
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".tif", ".tiff"}
 SKIP = {"_site", "node_modules"}
@@ -90,7 +91,12 @@ def main():
                     if icc:
                         kw["icc_profile"] = icc
                     im.save(dest / name, "JPEG", **kw)
-                    photos.append({"src": f"img/{slug}/{name}", "w": im.width, "h": im.height})
+                    sm = im.copy()
+                    sm.thumbnail((SMALL_SIDE, SMALL_SIDE), Image.LANCZOS)
+                    sname = name[:-4] + "-s.jpg"
+                    sm.save(dest / sname, "JPEG", **kw)
+                    photos.append({"src": f"img/{slug}/{name}", "sm": f"img/{slug}/{sname}",
+                                   "sw": sm.width, "w": im.width, "h": im.height})
             except Exception as e:  # a broken file should not stop the whole site
                 print(f"skipped {f}: {e}")
         projects.append({"id": slug, "title": title, "photos": photos})
