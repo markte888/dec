@@ -41,15 +41,15 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
   nav a{display:block;padding:8px 0;font-size:18px;line-height:22px}
   main{display:none}
   body.viewing nav{display:none}
-  body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:120px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
+  body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:75px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
   body.viewing .stage{display:flex;flex-direction:column;width:100%}
-  body.viewing figure{display:flex;justify-content:center;width:100%}
-  body.viewing figure img{max-height:calc(100dvh - 250px - env(safe-area-inset-bottom));max-width:100%}
+  body.viewing figure{display:flex;justify-content:flex-start;width:100%}
+  body.viewing figure img{max-height:calc(100dvh - 165px - env(safe-area-inset-bottom));max-width:100%}
   body:not(.viewing) nav a[aria-current]{color:inherit}
   body.viewing .now{z-index:3;display:block;position:fixed;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap}
   body.viewing .name{display:none}
   body.viewing .back{z-index:3;display:block;position:fixed;top:8px;left:23px}
-  .arr{font-size:22px;margin-top:80px}
+  .arr{font-size:22px;margin-top:40px}
   #count{font-size:15px}
   .btns{gap:28px}
 }
