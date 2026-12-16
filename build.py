@@ -97,7 +97,7 @@ def main():
         print(f"{folder.name}: {len(photos)} photos")
     (OUT / "photos.json").write_text(json.dumps({"projects": projects}, indent=1))
     shutil.copy(ROOT / "index.html", OUT / "index.html")
-    for extra in ("CNAME", "favicon.ico"):
+    for extra in ("CNAME", "favicon.ico", "favicon.svg", "apple-touch-icon.png"):
         if (ROOT / extra).exists():
             shutil.copy(ROOT / extra, OUT / extra)
     (OUT / ".nojekyll").write_text("")
