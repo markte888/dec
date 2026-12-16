@@ -59,7 +59,7 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
 <div class="hl"></div><div class="vl"></div>
 <a class="name" href="/">tsskk</a>
 <span class="now" id="now"></span>
-<a class="back" href="#" id="back">series</a>
+<a class="back" href="/" id="back">series</a>
 <nav aria-label="Projects"><ul id="list"></ul></nav>
 <main>
   <div class="stage">
@@ -103,7 +103,8 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'){e.preventDefault();series(1)}
   else if(e.key==='ArrowUp'){e.preventDefault();series(-1)}
 });
-addEventListener('hashchange',show);
+addEventListener("hashchange",show);addEventListener("popstate",show);
+$("back").onclick=e=>{e.preventDefault();history.pushState(null,"","/");show()};
 fetch('photos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{
   P=d.projects||[];
   $('list').innerHTML=P.map(p=>`<li><a href="#${esc(p.id)}" data-id="${esc(p.id)}">${esc(p.title)}</a></li>`).join('');
