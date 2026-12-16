@@ -72,8 +72,8 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
 const $=id=>document.getElementById(id),pic=$('pic');
 let P=[],cur=null,idx=0;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SZ='(max-width:700px) 67vw, 75vw'; // phones: ~2x density is plenty sharp
-function set(im,p){im.sizes=SZ;im.srcset=p.sm?`${p.sm} ${p.sw}w, ${p.src} ${p.w}w`:'';im.src=p.src}
+const phone=matchMedia('(max-width:700px)');
+function set(im,p){im.src=phone.matches&&p.sm?p.sm:p.src}
 function draw(){
   const n=cur?cur.photos.length:0;
   $('fig').hidden=!n;$('arr').hidden=!n;$('btns').hidden=n<2;
