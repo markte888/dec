@@ -22,7 +22,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .name{position:absolute;left:23px;top:11px}
 nav{position:absolute;left:22px;top:82px}
 nav ul{list-style:none;margin:0;padding:0}
-main{position:absolute;right:48px;top:78px;width:max-content;max-width:calc(100vw - 224px);padding-bottom:40px}
+main{position:absolute;left:200px;right:48px;top:78px;padding-bottom:40px;display:flex;justify-content:center}
+.stage{width:max-content;max-width:100%}
 figure{margin:0;display:inline-block;max-width:100%}
 figure img{display:block;max-width:100%;max-height:calc(100dvh - 190px);width:auto;height:auto}
 .arr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:6px;font:17px/1 Arial,Helvetica,sans-serif}
@@ -41,6 +42,7 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 190px);width:au
   main{display:none}
   body.viewing nav{display:none}
   body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:50px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
+  body.viewing .stage{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
   body.viewing figure{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;width:100%}
   body.viewing figure img{max-height:100%;max-width:100%;object-fit:contain}
   body:not(.viewing) nav a[aria-current]{color:inherit}
@@ -60,8 +62,10 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 190px);width:au
 <a class="back" href="#" id="back">series</a>
 <nav aria-label="Projects"><ul id="list"></ul></nav>
 <main>
+  <div class="stage">
   <figure id="fig" hidden><img id="pic" alt=""></figure>
   <div class="arr" id="arr" hidden><span id="count"></span><span class="btns" id="btns"><button id="prev" aria-label="Previous">&lt;</button><button id="next" aria-label="Next">&gt;</button></span></div>
+  </div>
 </main>
 <script>
 {
