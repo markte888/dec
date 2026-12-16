@@ -41,15 +41,15 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
   nav a{display:block;padding:8px 0;font-size:18px;line-height:22px}
   main{display:none}
   body.viewing nav{display:none}
-  body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:40px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
-  body.viewing .stage{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;width:100%}
-  body.viewing figure{flex:0 1 auto;display:flex;align-items:flex-start;justify-content:center;min-height:0;width:100%}
-  body.viewing figure img{max-height:calc(100dvh - 110px);max-width:100%;object-fit:contain}
+  body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:50px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
+  body.viewing .stage{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+  body.viewing figure{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;width:100%}
+  body.viewing figure img{max-height:100%;max-width:100%;object-fit:contain}
   body:not(.viewing) nav a[aria-current]{color:inherit}
   body.viewing .now{z-index:3;display:block;position:fixed;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap}
   body.viewing .name{display:none}
   body.viewing .back{z-index:3;display:block;position:fixed;top:8px;left:23px}
-  .arr{font-size:22px;margin-top:4px}
+  .arr{font-size:22px;margin-top:10px}
   #count{font-size:15px}
   .btns{gap:28px}
 }
@@ -77,9 +77,17 @@ function draw(){
   $('fig').hidden=!n;$('arr').hidden=!n;$('btns').hidden=n<2;
   if(!n){pic.removeAttribute('src');return}
   const p=cur.photos[idx];
-  pic.width=p.w;pic.height=p.h;pic.src=p.src;pic.alt=`${cur.title}, ${idx+1} of ${n}`;$('count').textContent=`${idx+1} / ${n}`;
+  pic.width=p.w;pic.height=p.h;pic.src=p.src;pic.alt=`${cur.title}, ${idx+1} of ${n}`;$('count').textContent=`${idx+1} / ${n}`;requestAnimationFrame(tight);
   const nx=cur.photos[(idx+1)%n];new Image().src=nx.src;
 }
+function tight(){
+  const a=$('arr');pic.style.transform=a.style.transform='';
+  if(!cur||!document.body.classList.contains('viewing')||!matchMedia('(max-width:700px)').matches)return;
+  const ph=cur.photos[idx];if(!ph)return;
+  const H=$('fig').getBoundingClientRect().height,r=pic.getBoundingClientRect(),h=Math.min(r.height,r.width*ph.h/ph.w),G=Math.max(0,(H-h)/2);
+  pic.style.transform=`translateY(${-G/2}px)`;a.style.transform=`translateY(${-G}px)`;
+}
+addEventListener("resize",()=>tight());pic.addEventListener("load",()=>tight());
 function show(){
   const h=decodeURIComponent(location.hash.slice(1));
   cur=P.find(p=>p.id===h)||P[0]||null;idx=0;
