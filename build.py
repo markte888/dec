@@ -61,7 +61,8 @@ def main():
     projects = []
     folders = [p for p in ROOT.iterdir()
                if p.is_dir() and not p.name.startswith((".", "_")) and p.name not in SKIP]
-    dated = sorted((p for p in folders if parse(p.name)[0]), key=lambda p: parse(p.name)[0], reverse=True)
+    dated = sorted(sorted((p for p in folders if parse(p.name)[0]), key=lambda p: natural(p.name)),
+                   key=lambda p: parse(p.name)[0], reverse=True)  # same date: by folder name
     undated = sorted((p for p in folders if not parse(p.name)[0]), key=lambda p: natural(p.name))
     slugs = set()
     for folder in dated + undated:
