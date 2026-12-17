@@ -100,8 +100,16 @@ def main():
                                    "sw": sm.width, "w": im.width, "h": im.height})
             except Exception as e:  # a broken file should not stop the whole site
                 print(f"skipped {f}: {e}")
-        projects.append({"id": slug, "title": title, "photos": photos})
+        projects.append({"id": slug, "title": title, "date": date, "photos": photos})
         print(f"{folder.name}: {len(photos)} photos")
+    # several series on one date: "october 25 ’26 i", "… ii", …
+    roman = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"]
+    for pr in projects:
+        same = [q for q in projects if q["date"] and q["date"] == pr["date"]]
+        if len(same) > 1:
+            pr["title"] += " " + roman[same.index(pr)]
+    for pr in projects:
+        del pr["date"]
     (OUT / "photos.json").write_text(json.dumps({"projects": projects}, indent=1))
     shutil.copy(ROOT / "index.html", OUT / "index.html")
     for extra in ("CNAME", "favicon.ico", "favicon.svg", "apple-touch-icon.png"):
