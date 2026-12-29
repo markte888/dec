@@ -24,6 +24,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 MAX_SIDE = 2400
 SMALL_SIDE = 1200  # light copy for phones
+THUMB_H = 48  # tiny frames under the photo
 CACHE = Path(__file__).parent / ".cache"  # resized photos, reused between builds
 CACHE.mkdir(exist_ok=True)
 QUALITY = 86
@@ -102,10 +103,19 @@ def main():
                         sm.thumbnail((SMALL_SIDE, SMALL_SIDE), Image.LANCZOS)
                         sm.save(f"{key}-s.jpg", "JPEG", **kw)
                         meta.write_text(json.dumps({"w": im.width, "h": im.height, "sw": sm.width}))
+                if not Path(f"{key}-t{THUMB_H}.jpg").exists():
+                    with Image.open(f"{key}-s.jpg") as im:
+                        icc = im.info.get("icc_profile")
+                        im = im.resize((max(1, round(im.width * THUMB_H / im.height)), THUMB_H), Image.LANCZOS)
+                        im.save(f"{key}-t{THUMB_H}.jpg", "JPEG", quality=80, optimize=True,
+                                **({"icc_profile": icc} if icc and len(icc) < 4000 else {}))
                 d = json.loads(meta.read_text())
                 shutil.copy(f"{key}.jpg", dest / name)
                 shutil.copy(f"{key}-s.jpg", dest / sname)
+                tname = name[:-4] + "-t.jpg"
+                shutil.copy(f"{key}-t{THUMB_H}.jpg", dest / tname)
                 photos.append({"src": f"img/{slug}/{name}", "sm": f"img/{slug}/{sname}",
+                               "th": f"img/{slug}/{tname}",
                                "sw": d["sw"], "w": d["w"], "h": d["h"]})
             except Exception as e:  # a broken file should not stop the whole site
                 print(f"skipped {f}: {e}")

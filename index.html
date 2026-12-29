@@ -28,6 +28,11 @@ main{position:absolute;left:200px;right:48px;top:58px;padding-bottom:40px;displa
 .stage{width:max-content;max-width:100%}
 figure{margin:0;display:inline-block;max-width:100%}
 figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:auto;height:auto}
+.dots{display:flex;flex-wrap:wrap;gap:0 6px;margin:8px -2px 0;width:0;min-width:calc(100% + 4px)}
+.dots button{display:block;flex:none;padding:3px 2px;opacity:.4;transition:opacity .2s}
+.dots button[aria-current]{opacity:1}
+@media(hover:hover){.dots button:hover{opacity:1}}
+.dots img{display:block;height:14px;width:auto}
 .arr{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:6px;font:17px/1 Arial,Helvetica,sans-serif}
 .btns{display:flex;gap:14px}
 #count{padding:4px 0;font-size:14px}
@@ -46,12 +51,14 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
   body.viewing main{display:flex;flex-direction:column;position:fixed;inset:0;width:auto;max-width:none;padding:75px 12px calc(14px + env(safe-area-inset-bottom));left:0;top:0}
   body.viewing .stage{display:flex;flex-direction:column;width:100%}
   body.viewing figure{display:flex;justify-content:flex-start;width:100%}
-  body.viewing figure img{max-height:calc(100dvh - 165px - env(safe-area-inset-bottom));max-width:100%}
+  body.viewing figure img{max-height:calc(100dvh - 205px - env(safe-area-inset-bottom));max-width:100%}
   body:not(.viewing) nav a[aria-current]{color:inherit}
   body.viewing .now{z-index:3;display:block;position:fixed;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap}
   body.viewing .name{display:none}
   body.viewing .back{z-index:3;display:block;position:fixed;top:8px;left:23px}
-  .arr{font-size:22px;margin-top:40px}
+  .dots{margin-top:12px;gap:0 3px}
+  .dots button{padding:4px 2px}
+  .arr{font-size:22px;margin-top:12px}
   #count{font-size:15px}
   .btns{gap:28px}
 }
@@ -66,6 +73,7 @@ figure img{display:block;max-width:100%;max-height:calc(100dvh - 165px);width:au
 <main>
   <div class="stage">
   <figure id="fig" hidden><img id="pic" alt=""></figure>
+  <div class="dots" id="dots" hidden></div>
   <div class="arr" id="arr" hidden><span id="count"></span><span class="btns" id="btns"><button id="prev" aria-label="Previous">&lt;</button><button id="next" aria-label="Next">&gt;</button></span></div>
   </div>
 </main>
@@ -78,10 +86,11 @@ const phone=matchMedia('(max-width:700px)');
 function set(im,p){im.src=phone.matches&&p.sm?p.sm:p.src}
 function draw(){
   const n=cur?cur.photos.length:0;
-  $('fig').hidden=!n;$('arr').hidden=!n;$('btns').hidden=n<2;
+  $('fig').hidden=!n;$('arr').hidden=!n;$('btns').hidden=n<2;$('dots').hidden=n<2;
   if(!n){pic.removeAttribute('src');return}
   const p=cur.photos[idx];
   pic.width=p.w;pic.height=p.h;set(pic,p);pic.alt=`${cur.title}, ${idx+1} of ${n}`;$('count').textContent=`${idx+1} / ${n}`;
+  [...$('dots').children].forEach((b,i)=>b.toggleAttribute('aria-current',i===idx));
   const nx=cur.photos[(idx+1)%n];set(new Image(),nx);
 }
 function show(){
@@ -90,11 +99,13 @@ function show(){
   document.body.classList.toggle('viewing',P.some(p=>p.id===h));
   $('now').textContent=cur?cur.title:'';
   document.querySelectorAll('#list a').forEach(a=>a.toggleAttribute('aria-current',!!cur&&a.dataset.id===cur.id));
+  $('dots').innerHTML=cur?cur.photos.map((p,i)=>`<button data-i="${i}" aria-label="Photo ${i+1}"><img src="${esc(p.th||p.sm)}" width="${Math.max(4,Math.round(14*p.w/p.h))}" height="14" alt=""></button>`).join(''):'';
   draw();
 }
 function go(d){if(!cur||!cur.photos.length)return;idx=(idx+d+cur.photos.length)%cur.photos.length;draw()}
 $('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
 pic.onclick=()=>go(1);
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b){idx=+b.dataset.i;draw()}};
 let sx=null,sy=0;
 pic.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 pic.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){e.preventDefault();go(dx<0?1:-1)}});
