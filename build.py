@@ -24,6 +24,8 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "_site"
 MAX_SIDE = 2400
 SMALL_SIDE = 1200  # light copy for phones
+CACHE = Path(__file__).parent / ".cache"  # resized photos, reused between builds
+CACHE.mkdir(exist_ok=True)
 QUALITY = 86
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".tif", ".tiff"}
 SKIP = {"_site", "node_modules"}
@@ -80,24 +82,31 @@ def main():
         photos = []
         for i, f in enumerate(files, 1):
             try:
-                with Image.open(f) as im:
-                    icc = im.info.get("icc_profile")
-                    im = ImageOps.exif_transpose(im)
-                    if im.mode not in ("RGB", "L"):
-                        im = im.convert("RGB")
-                    im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
-                    digest = hashlib.sha1(f.read_bytes()).hexdigest()[:12]
-                    name = f"{i:03d}-{digest}.jpg"
-                    kw = {"quality": QUALITY, "optimize": True, "progressive": True}
-                    if icc:
-                        kw["icc_profile"] = icc
-                    im.save(dest / name, "JPEG", **kw)
-                    sm = im.copy()
-                    sm.thumbnail((SMALL_SIDE, SMALL_SIDE), Image.LANCZOS)
-                    sname = name[:-4] + "-s.jpg"
-                    sm.save(dest / sname, "JPEG", **kw)
-                    photos.append({"src": f"img/{slug}/{name}", "sm": f"img/{slug}/{sname}",
-                                   "sw": sm.width, "w": im.width, "h": im.height})
+                digest = hashlib.sha1(f.read_bytes()).hexdigest()[:12]
+                name = f"{i:03d}-{digest}.jpg"
+                sname = name[:-4] + "-s.jpg"
+                key = CACHE / f"{digest}-{MAX_SIDE}-{SMALL_SIDE}-{QUALITY}"
+                meta = key.with_suffix(".json")
+                if not meta.exists():  # new or changed photo: resize once, keep in cache
+                    with Image.open(f) as im:
+                        icc = im.info.get("icc_profile")
+                        im = ImageOps.exif_transpose(im)
+                        if im.mode not in ("RGB", "L"):
+                            im = im.convert("RGB")
+                        im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
+                        kw = {"quality": QUALITY, "optimize": True, "progressive": True}
+                        if icc:
+                            kw["icc_profile"] = icc
+                        im.save(f"{key}.jpg", "JPEG", **kw)
+                        sm = im.copy()
+                        sm.thumbnail((SMALL_SIDE, SMALL_SIDE), Image.LANCZOS)
+                        sm.save(f"{key}-s.jpg", "JPEG", **kw)
+                        meta.write_text(json.dumps({"w": im.width, "h": im.height, "sw": sm.width}))
+                d = json.loads(meta.read_text())
+                shutil.copy(f"{key}.jpg", dest / name)
+                shutil.copy(f"{key}-s.jpg", dest / sname)
+                photos.append({"src": f"img/{slug}/{name}", "sm": f"img/{slug}/{sname}",
+                               "sw": d["sw"], "w": d["w"], "h": d["h"]})
             except Exception as e:  # a broken file should not stop the whole site
                 print(f"skipped {f}: {e}")
         projects.append({"id": slug, "title": title, "date": date, "photos": photos})
